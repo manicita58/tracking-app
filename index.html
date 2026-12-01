@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08202C">
+<meta name="theme-color" content="#0F1218">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,22 +16,25 @@
   color-scheme:dark;
   --font:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 
-  /* neutros — rampa teal, contraste verificado sobre --surface */
-  --bg:        oklch(0.185 0.026 232);
-  --bg-2:      oklch(0.215 0.028 232);
-  --surface:   oklch(0.248 0.030 232);
-  --surface-2: oklch(0.300 0.032 232);
-  --surface-3: oklch(0.350 0.034 232);
-  --line:      oklch(0.345 0.028 232);
-  --line-soft: oklch(0.285 0.024 232);
-  --ink:       oklch(0.965 0.010 232);   /* 10.3:1 sobre surface */
-  --ink-2:     oklch(0.800 0.022 232);   /*  6.5:1 */
-  --muted:     oklch(0.700 0.028 232);   /*  4.9:1 — piso AA */
+  /* neutros — tinta azul profunda. Contraste WCAG medido sobre --surface:
+     ink 16.1 · ink-2 10.7 · muted 5.9 · acento 6.2 · rest 4.6 */
+  --bg:        #0B0D12;
+  --bg-2:      #0F1218;
+  --surface:   #141821;
+  --surface-2: #1C212C;
+  --surface-3: #262C39;
+  --line:      #2C3341;
+  --line-soft: #1F2430;
+  --ink:       #F2F4F7;
+  --ink-2:     #C3C9D3;
+  --muted:     #8E95A3;
 
-  /* disciplinas: identidad existente, se conserva */
-  --swim:#3DBEEA; --bike:#F5B93E; --run:#FF7A6B; --gym:#A98BF0;
-  --eng:#5EEAD4;  --am:#FCA5A5;    --rest:#6B8C9B;
-  --good:#4ADE80; --warn:#F5B93E;  --bad:#FF7A6B;
+  /* un acento: naranja señal, para la acción y para "sube" */
+  --acc:#FF6A1F; --acc-ink:#160A03;
+  /* disciplinas: identidad por tono, separadas del acento salvo el gym, que es el acento */
+  --gym:var(--acc); --swim:#4CC3FF; --run:#FF5C8A; --bike:#F2C94C;
+  --eng:#3DDC97;    --am:#DCE3EE;   --rest:#7D8697;
+  --good:#3DDC97; --warn:#F2C94C;  --bad:#FF6B6B; --down:#8FB8FF;
 
   /* escala fija ratio 1.2 — nada fluido en UI de producto */
   --t-xs:.75rem; --t-sm:.8125rem; --t-md:.875rem; --t-lg:1rem; --t-xl:1.1875rem;
@@ -43,7 +46,10 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 *{-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none;accent-color:var(--acc)}
+::selection{background:color-mix(in oklab,var(--acc) 38%,transparent);color:var(--ink)}
+input,textarea{caret-color:var(--acc)}
+button,a,summary,[role="button"]{touch-action:manipulation}
 body{margin:0;font-family:var(--font);font-size:var(--t-md);line-height:1.5;
      background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;
      -webkit-font-smoothing:antialiased;
@@ -63,9 +69,9 @@ input,select{font-size:16px}
      padding-top:env(safe-area-inset-top)}
 /* El dorsal es el único momento "display" del sistema. Todo lo demás es UI. */
 .bib{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-     min-width:78px;padding:10px 14px;background:var(--ink);color:var(--bg)}
+     min-width:78px;padding:10px 14px;background:var(--acc);color:var(--acc-ink)}
 .bib-l{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
-     color:oklch(0.42 0.03 232)}
+     color:color-mix(in oklab,var(--acc-ink) 72%,var(--acc))}
 .bib-n{font-size:34px;font-weight:800;line-height:.92;letter-spacing:-.035em}
 .bar-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;
      gap:2px;padding:10px 12px}
@@ -82,7 +88,7 @@ input,select{font-size:16px}
      background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
      font-size:20px;line-height:1;cursor:pointer;
      transition:background var(--ms) var(--ease),transform 120ms var(--ease)}
-.bar-nav button:hover{background:var(--surface-3)}
+@media (hover:hover) and (pointer:fine){ .bar-nav button:hover{background:var(--surface-3)} }
 .bar-nav button:active{transform:scale(.93)}
 
 .sec{padding:28px 16px 0}
@@ -108,7 +114,7 @@ input,select{font-size:16px}
       transition:background var(--ms) var(--ease),border-color var(--ms) var(--ease),
                  transform 120ms var(--ease)}
 .tick::after{content:'';position:absolute;inset:-9px} /* área táctil 46px, no el círculo visible */
-.tick:hover{border-color:var(--c)}
+@media (hover:hover) and (pointer:fine){ .tick:hover{border-color:var(--c)} }
 .tick[aria-pressed="true"]{background:var(--c);border-color:var(--c)}
 .tick:active{transform:scale(.88)}
 .tick:disabled,.pill:disabled{opacity:.45;pointer-events:none}
@@ -136,33 +142,59 @@ input,select{font-size:16px}
      text-decoration-color:color-mix(in oklab,var(--ink) 45%,transparent)}
 
 .body{border-top:1px solid var(--line-soft);padding:4px 14px 12px}
-.ex{display:grid;grid-template-columns:1fr 62px 56px 58px;gap:8px;align-items:center;
-    padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 64px 56px;column-gap:8px;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--line-soft)}
 .ex:last-child{border-bottom:none}
-.ex.hdr{padding:8px 0 6px}
+.ex.hdr{padding:8px 0 2px}
 .ex-n{min-width:0;font-size:var(--t-sm);line-height:1.3}
 .ex-n em{display:block;margin-top:1px;font-style:normal;font-size:var(--t-xs);color:var(--muted)}
-.ex input{width:100%;text-align:center;padding:10px 4px;border-radius:var(--r-sm);
+.ex input{width:100%;min-height:44px;text-align:center;padding:10px 4px;border-radius:var(--r-sm);
     background:var(--bg-2);border:1px solid var(--line);color:var(--ink);
     transition:background var(--ms) var(--ease),border-color var(--ms) var(--ease)}
-.ex input:focus{background:var(--surface-2)}
-.prev{font-size:var(--t-xs);color:var(--muted);text-align:right;line-height:1.25}
-.prev.beat{color:var(--good);font-weight:600}
-.ex-n em .up{color:var(--good);font-weight:600}
-/* Entrenador: una línea por ejercicio y las reps en reserva de un toque. */
-.cx{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
-.cue{margin:0;font-size:var(--t-xs);color:var(--muted);line-height:1.45}
-.cue b{font-weight:600;color:var(--ink);margin-right:4px}
-.cue.up b{color:var(--good)}
-.cue.down b,.cue.reset b,.cue.deload b{color:var(--warn)}
-.cue.swap b{color:var(--bad)}
-.body > .cue{padding:10px 0 2px}
-.rir{display:flex;align-items:center;gap:6px;font-size:var(--t-xs);color:var(--muted)}
-.rir span{margin-right:2px}
-.rir button{min-width:44px;min-height:40px;padding:0 10px;border-radius:999px;font:inherit;
-     background:var(--bg-2);border:1px solid var(--line);color:var(--ink-2);cursor:pointer}
-.rir button[aria-pressed="true"]{background:color-mix(in oklab,var(--good) 22%,var(--bg-2));
-     border-color:var(--good);color:var(--ink)}
+.ex input:focus{background:var(--surface-2);border-color:color-mix(in oklab,var(--acc) 60%,var(--line))}
+.ex input::placeholder{color:var(--muted);opacity:1}
+
+/* Entrenador. Arriba, el objetivo de hoy en una línea; el porqué y las reps en
+   reserva quedan a un toque, para que cada ejercicio ocupe una sola fila. */
+.nm{display:block;color:var(--ink);text-wrap:pretty}
+.tgt{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin-top:4px;
+     padding:0;background:none;border:0;font:inherit;font-size:var(--t-xs);color:var(--muted);
+     text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none}
+.tgt::after{content:'';position:absolute;inset:-9px -6px}   /* área táctil, no la visible */
+.tgt b{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink);white-space:nowrap}
+.tgt.up b{color:var(--acc)}
+.tgt.down b,.tgt.reset b{color:var(--down)}
+.tgt.deload b,.tgt.swap b{color:var(--warn)}
+.tgt.new b{color:var(--ink-2)}
+.i,.chev{width:12px;height:12px;flex:0 0 auto;fill:none;stroke:currentColor;
+     stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.chev{margin-left:2px;stroke:var(--muted);stroke-width:1.5;transition:transform 220ms var(--ease)}
+.ck{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ex.open .chev{transform:rotate(180deg)}
+.why{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease)}
+.ex.open .why{grid-template-rows:1fr}
+.why-in{min-height:0;overflow:hidden}
+.why-in>:first-child{margin-top:10px}
+.why p{margin:0 0 6px;font-size:var(--t-xs);line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.why .why-h{font-weight:600;color:var(--ink)}
+.why .why-m{color:var(--muted)}
+.rir{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px;
+     font-size:var(--t-xs);color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,54px);gap:2px;padding:3px;border-radius:12px;
+     background:var(--bg-2);border:1px solid var(--line-soft)}
+.seg button{min-height:38px;padding:0;border:0;border-radius:9px;background:transparent;
+     color:var(--ink-2);font:inherit;font-size:var(--t-sm);cursor:pointer;
+     user-select:none;-webkit-user-select:none;
+     transition:background 150ms var(--ease),color 150ms var(--ease),transform 120ms var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--surface-3);color:var(--ink);
+     box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--acc) 60%,transparent)}
+.seg button:active{transform:scale(.96)}
+/* Natación y trote: un solo objetivo por tarjeta, siempre a la vista. */
+.cue{margin:0;font-size:var(--t-xs);color:var(--ink-2);line-height:1.5;text-wrap:pretty}
+.cue b{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:var(--t-sm);font-weight:600;color:var(--ink)}
+.cue.up b{color:var(--acc)} .cue.down b{color:var(--down)} .cue.goal b{color:var(--good)}
+.body>.cue{padding:12px 0 6px}
+@media (prefers-reduced-motion:reduce){ .why,.chev{transition:none} }
 /* Tema de inglés dentro de la tarjeta: mismo desplegable del Plan, más compacto. */
 .card .info.theme{margin:12px 0 0;background:var(--bg-2)}
 .card .info.theme>summary{min-height:46px;padding:11px 14px;font-size:var(--t-sm)}
@@ -190,7 +222,7 @@ input,select{font-size:16px}
      border-radius:12px;cursor:pointer;font-size:var(--t-sm);
      background:var(--surface);border:1px solid var(--line-soft);color:var(--ink-2);
      transition:background var(--ms) var(--ease),border-color var(--ms) var(--ease),color var(--ms) var(--ease)}
-.pill:hover{border-color:var(--line);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){ .pill:hover{border-color:var(--line);color:var(--ink)} }
 .pill .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--line);
      transition:background var(--ms) var(--ease),box-shadow var(--ms) var(--ease)}
 .pill[aria-pressed="true"]{color:var(--ink);
@@ -204,7 +236,7 @@ input,select{font-size:16px}
      min-height:66px;padding:10px 2px;border-radius:12px;cursor:pointer;
      background:var(--surface);border:1px solid var(--line-soft);
      transition:background var(--ms) var(--ease),border-color var(--ms) var(--ease)}
-.day:hover{background:var(--surface-2)}
+@media (hover:hover) and (pointer:fine){ .day:hover{background:var(--surface-2)} }
 .day.today{border-color:var(--ink);background:var(--surface-2)}
 .day-l{font-size:var(--t-sm);font-weight:600;color:var(--muted)}
 .day.today .day-l{color:var(--ink)}
@@ -225,11 +257,11 @@ input,select{font-size:16px}
   background:var(--bg-2);border:1px solid var(--line);color:var(--ink);
   font-family:var(--font);font-size:var(--t-sm);line-height:1.5;resize:vertical}
 #noteIn::placeholder{color:var(--muted)}
-#noteIn:focus-visible{outline:2px solid var(--swim);outline-offset:2px}
+#noteIn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #noteAdd{min-height:44px;margin-top:10px;padding:0 16px;border-radius:10px;cursor:pointer;
   font-size:var(--t-sm);background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
   transition:background var(--ms) var(--ease)}
-#noteAdd:hover{background:var(--surface-3)}
+@media (hover:hover) and (pointer:fine){ #noteAdd:hover{background:var(--surface-3)} }
 #noteList{margin-top:8px}
 #noteList .empty{margin:10px 0 0;font-size:var(--t-xs);color:var(--muted);line-height:1.5;max-width:60ch}
 .rnote{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;
@@ -242,7 +274,7 @@ input,select{font-size:16px}
 .rnote button{flex:none;width:34px;height:34px;border-radius:8px;cursor:pointer;line-height:1;
   background:transparent;border:1px solid var(--line);color:var(--muted);font-size:17px;
   transition:color var(--ms) var(--ease),border-color var(--ms) var(--ease)}
-.rnote button:hover{color:var(--bad);border-color:var(--bad)}
+@media (hover:hover) and (pointer:fine){ .rnote button:hover{color:var(--bad);border-color:var(--bad)} }
 
 .grp{margin:18px 0 8px;font-size:var(--t-xs);font-weight:600;letter-spacing:.08em;
   text-transform:uppercase;color:var(--muted)}
@@ -250,7 +282,7 @@ input,select{font-size:16px}
 #planFind{width:100%;margin-bottom:12px;padding:12px 14px;border-radius:var(--r-sm);
   border:1px solid var(--line-soft);background:var(--surface);color:var(--ink);
   font-family:var(--font);font-size:var(--t-sm)}
-#planFind:focus-visible{outline:2px solid var(--swim);outline-offset:2px}
+#planFind:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #planNone{margin:14px 2px;font-size:var(--t-sm);color:var(--muted)}
 .info{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-md);margin-bottom:8px}
 details.info>summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:15px 16px;
@@ -261,7 +293,7 @@ details.info>summary::after{content:'';flex:0 0 auto;margin-left:auto;width:8px;
   transform:rotate(45deg) translate(-2px,-2px);
   transition:transform var(--ms) var(--ease),border-color var(--ms) var(--ease)}
 details.info[open]>summary::after{transform:rotate(-135deg)}
-details.info>summary:hover::after{border-color:var(--ink)}
+@media (hover:hover) and (pointer:fine){ details.info>summary:hover::after{border-color:var(--ink)} }
 details.info .inner{padding:14px 16px 18px;border-top:1px solid var(--line-soft)}
 details.info .inner p{margin:0 0 10px;max-width:68ch;font-size:var(--t-sm);color:var(--ink-2);
   line-height:1.65;text-wrap:pretty}
@@ -282,7 +314,7 @@ details.info .inner td:first-child{width:34%;padding-right:14px;color:var(--ink)
 .copybar button{min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;
   font-size:var(--t-sm);background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
   transition:background var(--ms) var(--ease)}
-.copybar button:hover{background:var(--surface-3)}
+@media (hover:hover) and (pointer:fine){ .copybar button:hover{background:var(--surface-3)} }
 .copybar span{font-size:var(--t-xs);color:var(--muted)}
 
 /* Resumen fijo: los cuatro números que se revisan cada 4 semanas, sin barrer. */
@@ -362,8 +394,8 @@ details.info .inner td:first-child{width:34%;padding-right:14px;color:var(--ink)
 .mus{cursor:pointer;outline:none}
 .mus path{fill:var(--gym);fill-opacity:var(--o);transition:fill-opacity var(--ms) var(--ease)}
 .mus.zero path{fill:var(--surface-3);fill-opacity:.8}
-.mus:hover path{fill-opacity:min(1,calc(var(--o) + .18))}
-.mus.zero:hover path{fill-opacity:1}
+@media (hover:hover) and (pointer:fine){ .mus:hover path{fill-opacity:min(1,calc(var(--o) + .18))} }
+@media (hover:hover) and (pointer:fine){ .mus.zero:hover path{fill-opacity:1} }
 .mus.sel path,.mus:focus-visible path{stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .musCuts path{fill:none;stroke:var(--bg);stroke-opacity:.4;stroke-width:1.4;pointer-events:none}
 .musLegend{display:flex;align-items:center;gap:8px;margin-bottom:12px;
@@ -388,7 +420,7 @@ details.info .inner td:first-child{width:34%;padding-right:14px;color:var(--ink)
       background:none;border:none;border-top:2px solid transparent;
       color:var(--muted);font-size:var(--t-xs);font-weight:600;
       transition:color var(--ms) var(--ease),border-color var(--ms) var(--ease)}
-.tabs button:hover{color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){ .tabs button:hover{color:var(--ink-2)} }
 .tabs button[aria-selected="true"]{color:var(--ink);border-top-color:var(--ink)}
 
 /* Semana tiene poco contenido: los controles de respaldo se anclan abajo
@@ -400,7 +432,7 @@ details.info .inner td:first-child{width:34%;padding-right:14px;color:var(--ink)
 .foot button{min-height:44px;padding:0 12px;border-radius:9px;cursor:pointer;font-size:var(--t-xs);
       background:var(--surface);border:1px solid var(--line-soft);color:var(--ink-2);
       transition:background var(--ms) var(--ease),color var(--ms) var(--ease),border-color var(--ms) var(--ease)}
-.foot button:hover{background:var(--surface-2);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){ .foot button:hover{background:var(--surface-2);color:var(--ink)} }
 .foot button.danger{color:var(--bad);border-color:color-mix(in oklab,var(--bad) 45%,transparent)}
 .foot button.armed{color:var(--ink);background:color-mix(in oklab,var(--bad) 26%,var(--surface));
       border-color:var(--bad)}
@@ -413,11 +445,12 @@ details.info .inner td:first-child{width:34%;padding-right:14px;color:var(--ink)
       background:var(--surface);border:1px solid var(--line-soft);color:var(--ink-2);
       transition:background var(--ms) var(--ease),color var(--ms) var(--ease)}
 .menu>summary::-webkit-details-marker{display:none}
-.menu>summary:hover,.menu[open]>summary{background:var(--surface-2);color:var(--ink)}
+.menu[open]>summary{background:var(--surface-2);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){ .menu>summary:hover{background:var(--surface-2);color:var(--ink)} }
 .menu-body{position:absolute;right:0;bottom:calc(100% + 8px);z-index:21;min-width:190px;
       display:flex;flex-direction:column;gap:6px;padding:8px;
       background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-md);
-      box-shadow:0 8px 24px rgba(0,0,0,.35)}
+      box-shadow:0 12px 32px rgb(0 0 0 / .5)}
 .menu-body button{width:100%;text-align:left}
 
 .lock{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;
@@ -429,12 +462,12 @@ details.info .inner td:first-child{width:34%;padding-right:14px;color:var(--ink)
   background:var(--bg-2);border:1px solid var(--line);color:var(--ink)}
 .lock-rem{display:flex;align-items:center;gap:8px;font-size:var(--t-xs);color:var(--muted)}
 .lock-box button{min-height:46px;border-radius:10px;cursor:pointer;font-size:var(--t-sm);font-weight:600;
-  background:var(--swim);border:none;color:#04222e}
+  background:var(--acc);border:none;color:var(--acc-ink)}
 .lock-box button:disabled{opacity:.6;cursor:default}
 .lock-err{color:var(--bad)!important;min-height:1.2em}
 
 .hide{display:none!important}
-:focus-visible{outline:2px solid var(--swim);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 
 @media (max-width:380px){
   .sec{padding:18px 12px 0}
@@ -990,6 +1023,24 @@ View.header = function(){
   $('todayLabel').textContent = (viewDay===bogota().getUTCDay()?'Hoy · ':'')+DAYS[viewDay];
 };
 
+/* Iconos del entrenador: trazo único de 1,75 sobre caja de 12, color por estado. */
+const ICO = {
+  up:'<path d="M6 10V2.5M2.5 6 6 2.5 9.5 6"/>',  down:'<path d="M6 2v7.5M2.5 6 6 9.5 9.5 6"/>',
+  hold:'<path d="M2.5 4.5h7M2.5 7.5h7"/>',          deload:'<path d="M2.5 6h7"/>',
+  swap:'<path d="M2 4.5h7.5l-2-2M10 7.5H2.5l2 2"/>', new:'<circle cx="6" cy="6" r="3.25"/>',
+  goal:'<path d="M2.5 6.5 5 9l4.5-6"/>'
+};
+ICO.reset = ICO.down;
+const ico  = t => '<svg class="i" viewBox="0 0 12 12" aria-hidden="true">'+(ICO[t]||ICO.hold)+'</svg>';
+const CHECK = '<svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-6"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
+const cap  = t => t.charAt(0).toUpperCase()+t.slice(1);
+/* La etiqueta corta del objetivo; la frase entera va en el panel. */
+const tagOf = c => c.t==='hold' ? lb(c.kg)+(c.reps ? ' · '+c.reps+' reps' : '')
+  : c.t==='deload' ? lb(c.kg)+' · mitad de series' : c.t==='swap' ? 'Cambia de variante'
+  : c.t==='new' ? 'Calibra el peso' : lb(c.kg);
+const openEx = new Set();   // filas abiertas: render() reconstruye y las respeta
+
 View.sessions = function(){
   const log = Store.train(), wrap = $('sessions');
   const list = plan(viewDay,S.week);
@@ -1003,28 +1054,34 @@ View.sessions = function(){
     const c=document.createElement('div');
     c.className='card '+s.k+(done?' done':'');
     let h='<div class="head"><button type="button" class="tick" aria-pressed="'+done+'" aria-label="Marcar '+s.name+'">'
-      +(done?'\u2713':'')+'</button><div class="ttl"><strong>'+s.name+'</strong><span>'+s.sub+'</span></div>'
+      +(done?CHECK:'')+'</button><div class="ttl"><strong>'+s.name+'</strong><span>'+s.sub+'</span></div>'
       +'<div class="dur">'+s.dur+'</div></div>';
 
     if(s.ex){
       /* Las cargas se anotan en libras (los discos del gimnasio vienen en lb).
          La clave interna sigue llamándose "kg" para no romper los registros ya
          guardados en localStorage: es solo el nombre del campo, no la unidad. */
-      h+='<div class="body"><div class="ex hdr"><span></span><span class="hd">lb</span><span class="hd">reps</span><span class="hd">antes</span></div>';
+      h+='<div class="body"><div class="ex hdr"><span></span><span class="hd">lb</span><span class="hd">reps</span></div>';
       const deload = (S.week-1) % BLOCKS.length === BLOCKS.length-1;
       s.ex.forEach((e,i)=>{
         const key=s.id+'-'+i, v=log.lifts[key]||{kg:'',reps:''}, p=lastLift(key);
-        const beat=p&&v.kg&&+v.kg>+p.kg;
-        /* El entrenador mira solo lo anterior a hoy: el objetivo no se mueve mientras anotas. */
+        const pv=p ? parseReps(p.reps) : null, open=openEx.has(key);
+        const [sch, ...nota]=e[1].split(' \u00b7 ');
+        /* El entrenador mira solo lo anterior a hoy: el objetivo no se mueve mientras anotas.
+           Lo de la última vez va como placeholder: se ve hasta que escribes encima. */
         const c=coachLift(liftHistory(S.log, key, S.week, viewDay), e[1], deload, S.week);
-        h+='<div class="ex"><div class="ex-n">'+e[0]+'<em>'+e[1]+'</em></div>'
-          +'<input data-l="'+key+'" data-f="kg" value="'+esc(String(v.kg??''))+'" inputmode="decimal" aria-label="Peso en libras">'
-          +'<input data-l="'+key+'" data-f="reps" value="'+esc(String(v.reps??''))+'" inputmode="decimal" aria-label="Reps: total o por serie, 10.10.9.8">'
-          +'<div class="prev'+(beat?' beat':'')+'">'+(p?p.kg+'\u00d7'+parseReps(p.reps).tot+(beat?' \u2191':''):'\u2014')+'</div>'
-          +'<div class="cx"><p class="cue '+c.t+'"><b>'+c.head+'</b>'+c.why+'</p>'
-          +'<div class="rir" role="group" aria-label="Reps en reserva en la última serie"><span>Te sobraban</span>'
+        h+='<div class="ex'+(open?' open':'')+'"><div class="ex-n"><span class="nm">'+e[0]+'</span>'
+          +'<button type="button" class="tgt '+c.t+'" data-x="'+key+'" aria-expanded="'+open+'" aria-controls="w-'+key+'">'
+          +'<span>'+sch+'</span><b>'+ico(c.t)+tagOf(c)+CHEV+'</b></button></div>'
+          +'<input data-l="'+key+'" data-f="kg" value="'+esc(String(v.kg??''))+'" placeholder="'+(p?esc(String(p.kg)):'')+'" inputmode="decimal" aria-label="Peso en libras">'
+          +'<input data-l="'+key+'" data-f="reps" value="'+esc(String(v.reps??''))+'" placeholder="'+(pv?pv.tot:'')+'" inputmode="decimal" aria-label="Reps: total o por serie, 10.10.9.8">'
+          +'<div class="why" id="w-'+key+'"'+(open?'':' inert')+'><div class="why-in">'
+          +'<p class="why-h">'+c.head.replace(/^[\u2191\u2193=\u27f3]\s*/,'')+'</p><p>'+cap(c.why)+'</p>'
+          +'<p class="why-m">'+(p?'La vez pasada: '+lb(+p.kg)+' \u00d7 '+pv.tot+' reps. ':'')
+          +(nota.length?cap(nota.join(' \u00b7 '))+'.':'')+'</p>'
+          +'<div class="rir" role="group" aria-label="Reps en reserva en la última serie"><span>Te sobraban</span><div class="seg">'
           +['0','1-2','3+'].map(r=>'<button type="button" data-r="'+key+'" data-v="'+r+'" aria-pressed="'+(v.rir===r)+'">'
-            +r.replace('-','\u2013')+'</button>').join('')+'</div></div></div>';
+            +r.replace('-','\u2013')+'</button>').join('')+'</div></div></div></div></div>';
       });
       h+='</div>';
     } else if(s.k==='swim'){
@@ -1034,7 +1091,7 @@ View.sessions = function(){
       const sw=log.swim[s.id]||{};
       const c=swimCoach(entries(S.log, S.week, viewDay, l=>l.swim&&l.swim[s.id])
         .map(x=>x.v).filter(v=>+v.tot||+v.cont), s);
-      h+='<div class="body"><p class="cue '+c.t+'"><b>'+c.head+'</b>'+c.why+'</p>'
+      h+='<div class="body"><p class="cue '+c.t+'"><b>'+ico(c.t)+c.head+'</b>'+cap(c.why)+'</p>'
         +'<div class="ex" style="grid-template-columns:1fr 80px">'
         +'<div class="ex-n">Metros totales<em>Suma de los largos · meta de la fase: '+s.vol+' m</em></div>'
         +'<input data-s="'+s.id+'" data-sf="tot" value="'+(sw.tot||'')+'" inputmode="numeric" placeholder="m" aria-label="Metros totales">'
@@ -1051,7 +1108,7 @@ View.sessions = function(){
       const rn=log.run[s.id]||{};
       const c=runCoach(entries(S.log, S.week, viewDay, l=>l.run&&l.run[s.id])
         .map(x=>({w:x.w, km:+x.v.km, min:+x.v.min})).filter(x=>x.km>0&&x.min>0), S.week);
-      h+='<div class="body"><p class="cue '+c.t+'"><b>'+c.head+'</b>'+c.why+'</p>'
+      h+='<div class="body"><p class="cue '+c.t+'"><b>'+ico(c.t)+c.head+'</b>'+cap(c.why)+'</p>'
         +'<div class="ex" style="grid-template-columns:1fr 80px">'
         +'<div class="ex-n">Distancia<em>Kilómetros</em></div>'
         +'<input data-run="'+s.id+'" data-rf="km" value="'+(rn.km||'')+'" inputmode="decimal" placeholder="km" aria-label="Kilómetros">'
@@ -1069,18 +1126,21 @@ View.sessions = function(){
       if(!String(v).trim() || log.done[s.id]) return;
       log.done[s.id]=true; Store.save();
       c.classList.add('done');
-      const t=c.querySelector('.tick'); t.setAttribute('aria-pressed','true'); t.textContent='✓';
+      const t=c.querySelector('.tick'); t.setAttribute('aria-pressed','true'); t.innerHTML=CHECK;
       count();
     };
-    /* Actualiza la celda "antes" en sitio en vez de reconstruir el DOM:
-       en móvil el rebuild mataba el input al saltar de kg a reps. */
+    /* Se guarda en sitio, sin render(): en móvil el rebuild mataba el input
+       al saltar de kg a reps. */
     c.querySelectorAll('input[data-l]').forEach(i=>i.onchange=()=>{
       const k=i.dataset.l; log.lifts[k]=log.lifts[k]||{kg:'',reps:''};
       log.lifts[k][i.dataset.f]=i.value; Store.save(); autoDone(i.value);
-      const p=lastLift(k), v=log.lifts[k], cell=i.closest('.ex').querySelector('.prev');
-      const beat=p&&v.kg&&+v.kg>+p.kg;
-      cell.className='prev'+(beat?' beat':'');
-      cell.textContent=p ? p.kg+'×'+parseReps(p.reps).tot+(beat?' ↑':'') : '—';
+    });
+    /* Abrir el porqué en sitio, sin render(): no se pierde lo que estás escribiendo. */
+    c.querySelectorAll('.tgt').forEach(b=>b.onclick=()=>{
+      const row=b.closest('.ex'), on=!row.classList.contains('open');
+      row.classList.toggle('open', on); b.setAttribute('aria-expanded', on);
+      row.querySelector('.why').inert=!on;
+      if(on) openEx.add(b.dataset.x); else openEx.delete(b.dataset.x);
     });
     c.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{
       const k=b.dataset.r, l=log.lifts[k]=log.lifts[k]||{kg:'',reps:''};
@@ -1149,7 +1209,7 @@ View.english = function(){
       +'<span class="min">'+T.m+"'"+'</span></div>';
     h+= isToday
       ? '<div class="subtask" data-e="'+t+'" aria-pressed="'+on+'" role="button" tabindex="0">'
-        +'<span class="box">'+(on?'\u2713':'')+'</span>'+cuerpo
+        +'<span class="box">'+(on?CHECK:'')+'</span>'+cuerpo
       : '<div class="subtask"><span class="box" aria-hidden="true"></span>'+cuerpo;
   });
   h+='<p class="note"><b>Gramática del bloque:</b> '+blk.g+'<br>'
@@ -1189,7 +1249,7 @@ View.circuit = function(){
   $('circuit').innerHTML =
     '<div class="card am'+(on?' done':'')+'"><div class="head">'
     +'<button type="button" class="tick" aria-pressed="'+on+'" aria-label="Marcar Circuito AM"'+(fut?' disabled':'')+'>'
-    +(on?'✓':'')+'</button>'
+    +(on?CHECK:'')+'</button>'
     +'<div class="ttl"><strong>'+CIRCUIT.name+'</strong><span>'+CIRCUIT.sub+'</span></div>'
     +'<div class="dur">'+CIRCUIT.dur+'</div></div>'
     + (on ? '' : '<div class="body">'

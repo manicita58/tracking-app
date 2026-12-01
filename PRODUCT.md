@@ -13,7 +13,7 @@ inglés y enfoque diario. Se usa a diario desde el móvil, en sesiones cortas
 
 ## Brand & Personality
 
-Sobrio, denso, legible de noche. Tema oscuro fijo (rampa teal OKLCH), una sola
+Sobrio, denso, legible de noche. Tema oscuro fijo (tinta azul profunda #0B0D12 con un solo acento naranja señal #FF6A1F, desde dic 2026), una sola
 familia tipográfica del sistema, escala fija 1.2. Cada disciplina tiene un color
 de identidad (`--gym`, `--run`, `--swim`, `--bike`, `--eng`) que se usa solo para
 estado y pertenencia, nunca como decoración.
