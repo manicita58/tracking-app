@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const m = html.match(/\/\*LOGIC_START\*\/([\s\S]*?)\/\*LOGIC_END\*\//);
 if (!m) { console.error('FALLO: no hay bloque LOGIC en index.html'); process.exit(1); }
-const { mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage } =
-  new Function(m[1] + '; return {mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage};')();
+const { mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage,
+        parseReps, entries, liftHistory, coachLift, swimCoach, runCoach } =
+  new Function(m[1] + '; return {mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage, parseReps, entries, liftHistory, coachLift, swimCoach, runCoach};')();
 
 // Lunes de la semana, en hora de Bogotá (UTC-5).
 assert.equal(mondayISO(Date.parse('2026-11-19T17:00:00Z')), '2026-11-16');   // jueves mediodía
@@ -117,4 +118,94 @@ assert.equal(weightVerdict(0.1)[0], '');
 assert.equal(weightVerdict(0.3)[0], 'ok');
 assert.equal(weightVerdict(0.8)[0], 'warn');
 
-console.log('OK: lunes, fecha del día, avance de semanas, fase de natación, tope de reps, migración, fuerza estimada y peso.');
+// ---------- Entrenador: un mensaje por ejercicio a partir de lo anterior ----------
+
+// Reps: total o por serie, con cualquier separador del teclado numérico.
+assert.deepEqual(parseReps('36'), { tot: 36, sets: null });
+assert.deepEqual(parseReps('10 10 9 7'), { tot: 36, sets: [10, 10, 9, 7] });
+assert.deepEqual(parseReps('10.10.9.7'), { tot: 36, sets: [10, 10, 9, 7] });
+assert.deepEqual(parseReps('12,12,10'), { tot: 34, sets: [12, 12, 10] });
+assert.deepEqual(parseReps(''), { tot: 0, sets: null });
+assert.deepEqual(parseReps(undefined), { tot: 0, sets: null });
+assert.ok(e1rm(100, '10 10 10 10', '4 × 8–10') === e1rm(100, '40', '4 × 8–10'));
+assert.equal(liftTrend([{ w: 3, kg: '24', reps: '10 10 10 10' }], '4 × 8–10').ready, true);
+
+// Historial: solo lo anterior al día que se mira, en orden de lunes a domingo.
+const LG = { w14d1: { lifts: { k: { kg: '20', reps: '36', rir: '1-2' } } },
+             w14d5: { lifts: { k: { kg: '', reps: '30' } } },          // sin peso: no cuenta
+             w15d1: { lifts: { k: { kg: '24', reps: '10 9 9 8' } } },
+             w15d0: { lifts: { k: { kg: '22', reps: '32' } } },        // domingo cierra la semana 15
+             w16d1: { lifts: { k: { kg: '26', reps: '32' } } } };
+assert.deepEqual(liftHistory(LG, 'k', 16, 1).map(h => h.kg), [20, 24, 22]);
+assert.deepEqual(liftHistory(LG, 'k', 15, 1).map(h => h.kg), [20]);
+assert.deepEqual(liftHistory(LG, 'k', 15, 1)[0], { w: 14, kg: 20, tot: 36, sets: null, rir: 1.5 });
+assert.deepEqual(entries(LG, 15, 0, l => l.lifts && l.lifts.k).map(e => e.w), [14, 14, 15]);   // crudo; el domingo ve el lunes de su semana
+
+const H = (...a) => a.map(([kg, tot, rir = null, sets = null], i) => ({ w: 10 + i, kg, tot, sets, rir }));
+const D = '4 × 8–10 · 2 min';            // piso 32, tope 40
+
+// Sin historial: calibración.
+assert.equal(coachLift([], D).t, 'new');
+// Rango lleno: sube un escalón (2,5 lb bajo 30; 5 bajo 100; 10 desde 100).
+let c = coachLift(H([24, 40]), D);
+assert.equal(c.t, 'up'); assert.equal(c.kg, 26.5);
+assert.equal(coachLift(H([90, 40]), D).kg, 95);
+assert.equal(coachLift(H([120, 40]), D).kg, 130);
+// Te pasaste del tope por 1+ rep por serie: dos escalones.
+assert.equal(coachLift(H([24, 36]), '3 × 8–10').kg, 29);
+// Hace 3+ semanas: mismo peso, retomas.
+c = coachLift(H([120, 36]), D, false, 16);
+assert.equal(c.t, 'hold'); assert.equal(c.kg, 120); assert.match(c.why, /semanas/);
+assert.equal(coachLift(H([24, 40]), D, false, 12).t, 'up');   // 2 semanas: sigue normal
+// Te sobraban 3+ dentro del rango: sube aunque no lo llenaste.
+assert.equal(coachLift(H([24, 34, 3]), D).t, 'up');
+// En el rango, progresando: mismo peso y 2 reps más, sin pasarse del tope.
+c = coachLift(H([20, 30], [24, 34]), D);
+assert.equal(c.t, 'hold'); assert.equal(c.kg, 24); assert.equal(c.reps, 36);
+assert.equal(coachLift(H([24, 39]), D).reps, 40);
+// Con series: la pista apunta a la más floja.
+assert.match(coachLift(H([24, 34, null, [10, 9, 8, 7]]), D).why, /\b7\b/);
+// Al fallo (0 en reserva): una rep más, no dos.
+assert.equal(coachLift(H([24, 34, 0]), D).reps, 35);
+// Debajo del piso: baja. Lejos del piso (2+ por serie), baja 10 %.
+c = coachLift(H([16, 30]), D);
+assert.equal(c.t, 'down'); assert.equal(c.kg, 13.5);
+c = coachLift(H([16, 20]), D);
+assert.equal(c.t, 'down'); assert.ok(c.kg <= 14.4 && c.kg > 0);
+// La bajada sale de la fuerza estimada: 90 lb × 30 en 3 × 15–20 → unas 80.
+assert.equal(coachLift(H([90, 30]), '3 × 15–20').kg, 80);
+assert.equal(coachLift(H([7.5, 36]), '4 × 15–20').kg, 5)
+// Debajo del piso pero sobraban 3+: no es el peso, es el esfuerzo.
+assert.equal(coachLift(H([16, 30, 3]), D).t, 'hold');
+// Recién subiste y quedaste cerca del piso: aguanta el peso.
+assert.equal(coachLift(H([20, 40], [24, 29]), D).t, 'hold');
+// Estancado: 2 sesiones sin mejorar → solo +1; 3 → baja 10 %; ya reiniciado → variante.
+c = coachLift(H([24, 34], [24, 34], [24, 33]), D);
+assert.equal(c.t, 'hold'); assert.equal(c.reps, 35);
+c = coachLift(H([24, 34], [24, 34], [24, 33], [24, 34]), D);
+assert.equal(c.t, 'reset'); assert.equal(c.kg, 21.5);
+c = coachLift(H([24, 34], [21.5, 40], [24, 34], [24, 34], [24, 33], [24, 34]), D);
+assert.equal(c.t, 'swap');
+// Semana de descarga: mismo peso, mitad de series.
+c = coachLift(H([24, 40]), D, true);
+assert.equal(c.t, 'deload'); assert.equal(c.kg, 24); assert.match(c.head, /2 series/);
+
+// Natación: primero baja el descanso (libre → 30 → 20 → 15), después alarga el tramo; +10 % de volumen.
+const PH = { goal: 100, vol: 900 };
+assert.equal(swimCoach([], PH).t, 'new');
+let sc = swimCoach([{ tot: 800, cont: 75, rest: NaN }], PH);
+assert.equal(sc.rest, 30); assert.equal(sc.unit, 75); assert.equal(sc.tot, 900);
+sc = swimCoach([{ tot: 600, cont: 50, rest: 30 }], PH);
+assert.equal(sc.rest, 20); assert.equal(sc.unit, 50); assert.equal(sc.tot, 650);
+sc = swimCoach([{ tot: 900, cont: 75, rest: 15 }], PH);
+assert.equal(sc.unit, 100); assert.equal(sc.rest, 30);           // 15 s dominado: tramo más largo
+assert.equal(swimCoach([{ tot: 900, cont: 100, rest: 20 }], PH).t, 'goal');
+
+// Trote: +10 % por salida hasta 5 km; tras 4+ semanas sin salir, vuelve al 70 %.
+assert.equal(runCoach([], 15).t, 'new');
+assert.equal(runCoach([{ w: 14, km: 4, min: 30 }], 15).km, 4.5);
+assert.equal(runCoach([{ w: 14, km: 5, min: 35 }], 15).km, 5);
+assert.equal(runCoach([{ w: 9, km: 5, min: 35 }], 15).km, 3.5);
+assert.match(runCoach([{ w: 13, km: 5, min: 36 }, { w: 14, km: 5, min: 34 }], 15).why, /más rápido/);
+
+console.log('OK: entrenador (pesas, natación, trote), lunes, fecha del día, avance de semanas, fase de natación, tope de reps, migración, fuerza estimada y peso.');
