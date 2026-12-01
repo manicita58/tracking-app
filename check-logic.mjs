@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const m = html.match(/\/\*LOGIC_START\*\/([\s\S]*?)\/\*LOGIC_END\*\//);
 if (!m) { console.error('FALLO: no hay bloque LOGIC en index.html'); process.exit(1); }
-const { mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict } =
-  new Function(m[1] + '; return {mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict};')();
+const { mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage } =
+  new Function(m[1] + '; return {mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage};')();
 
 // Lunes de la semana, en hora de Bogotá (UTC-5).
 assert.equal(mondayISO(Date.parse('2026-11-19T17:00:00Z')), '2026-11-16');   // jueves mediodía
@@ -23,16 +23,38 @@ assert.equal(dowISO('2026-11-16', 0), '2026-11-22');   // domingo cierra la sema
 assert.equal(dowISO('2026-12-28', 0), '2027-01-03');   // cruza de año
 
 // Avance de semanas: la primera vez solo ancla; después suma semanas enteras.
-const s = { week: 13, engWeek: 1, monday: null };
+// El inglés solo pasa de semana si esa semana tuvo 3 días o más con alguna tarea.
+const eng = { '2026-11-16': { convo: true }, '2026-11-18': { shadow: true }, '2026-11-22': { light: true },
+              '2026-11-24': { write: true }, '2026-11-25': { mono: false },          // semana 2: un solo día real
+              '2026-11-30': { a: true }, '2026-12-01': { a: true }, '2026-12-06': { a: true } };
+const s = { week: 13, engWeek: 1, monday: null, eng };
 assert.equal(advanceWeeks(s, '2026-11-16'), true);
-assert.deepEqual(s, { week: 13, engWeek: 1, monday: '2026-11-16' });
+assert.deepEqual([s.week, s.engWeek, s.monday], [13, 1, '2026-11-16']);
 assert.equal(advanceWeeks(s, '2026-11-16'), false);
 assert.equal(advanceWeeks(s, '2026-11-23'), true);
-assert.deepEqual(s, { week: 14, engWeek: 2, monday: '2026-11-23' });
+assert.deepEqual([s.week, s.engWeek, s.monday], [14, 2, '2026-11-23']);   // 3 días: avanza
 assert.equal(advanceWeeks(s, '2026-12-07'), true);
-assert.deepEqual(s, { week: 16, engWeek: 4, monday: '2026-12-07' });
+assert.deepEqual([s.week, s.engWeek, s.monday], [16, 3, '2026-12-07']);   // 1 día no, 3 días sí
+const bare = { week: 1, engWeek: 1, monday: '2026-11-16' };                // sin registro de inglés
+advanceWeeks(bare, '2026-11-23');
+assert.deepEqual([bare.week, bare.engWeek], [2, 1]);
 assert.equal(advanceWeeks(s, '2026-11-30'), false);           // reloj atrás: no retrocede
 assert.equal(s.week, 16);
+
+// Fase de natación: se reproduce el registro en orden y sube una fase cada vez que
+// el máximo seguido llega a la meta de la fase actual. Solo cuentan semanas anteriores.
+const G = [25, 50, 100, 200, 400, 800];
+const sl = { w1d2: { swim: { 'swim-class': { cont: '25' } } }, w2d2: { swim: { 'swim-class': { cont: '25' } } },
+             w9d2: { swim: { 'swim-class': { cont: '200' } } },                     // salto raro: sube solo una
+             w14d2: { swim: { 'swim-class': { cont: '50' } } }, w15d2: { swim: { 'swim-class': { cont: '100' } } },
+             w10d1: { lifts: {} } };
+assert.equal(swimStage({}, 5, G), 1);
+assert.equal(swimStage(sl, 2, G), 2);     // 25 cumple la fase 1
+assert.equal(swimStage(sl, 9, G), 2);     // el 25 de la semana 2 no cumple la fase 2
+assert.equal(swimStage(sl, 15, G), 3);    // 200 cumple la 2; 50 no cumple la 3
+assert.equal(swimStage(sl, 16, G), 4);    // 100 cumple la 3
+const top = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(w => ['w' + w + 'd2', { swim: { x: { cont: '900' } } }]));
+assert.equal(swimStage(top, 20, G), 6);   // tope en la última fase
 
 // Tope de reps totales de un esquema.
 assert.equal(repTop('4 × 8–10 · 2–3 min'), 40);
@@ -95,4 +117,4 @@ assert.equal(weightVerdict(0.1)[0], '');
 assert.equal(weightVerdict(0.3)[0], 'ok');
 assert.equal(weightVerdict(0.8)[0], 'warn');
 
-console.log('OK: lunes, fecha del día, avance de semanas, tope de reps, migración, fuerza estimada y peso.');
+console.log('OK: lunes, fecha del día, avance de semanas, fase de natación, tope de reps, migración, fuerza estimada y peso.');
