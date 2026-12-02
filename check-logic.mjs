@@ -9,8 +9,8 @@ const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const m = html.match(/\/\*LOGIC_START\*\/([\s\S]*?)\/\*LOGIC_END\*\//);
 if (!m) { console.error('FALLO: no hay bloque LOGIC en index.html'); process.exit(1); }
 const { mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage,
-        parseReps, entries, liftHistory, coachLift, swimCoach, runCoach } =
-  new Function(m[1] + '; return {mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage, parseReps, entries, liftHistory, coachLift, swimCoach, runCoach};')();
+        parseReps, entries, liftHistory, coachLift, swimCoach, runCoach, moveLift } =
+  new Function(m[1] + '; return {mondayISO, dowISO, advanceWeeks, repTop, REMAP_LIFTS, remapLifts, setsOf, e1rm, liftTrend, weightVerdict, swimStage, parseReps, entries, liftHistory, coachLift, swimCoach, runCoach, moveLift};')();
 
 // Lunes de la semana, en hora de Bogotá (UTC-5).
 assert.equal(mondayISO(Date.parse('2026-11-19T17:00:00Z')), '2026-11-16');   // jueves mediodía
@@ -207,5 +207,13 @@ assert.equal(runCoach([{ w: 14, km: 4, min: 30 }], 15).km, 4.5);
 assert.equal(runCoach([{ w: 14, km: 5, min: 35 }], 15).km, 5);
 assert.equal(runCoach([{ w: 9, km: 5, min: 35 }], 15).km, 3.5);
 assert.match(runCoach([{ w: 13, km: 5, min: 36 }, { w: 14, km: 5, min: 34 }], 15).why, /más rápido/);
+
+// Archivar un ejercicio: las semanas anteriores pasan a otra clave; lo nuevo se queda.
+const ML = { w10d3: { lifts: { a: { kg: '120', reps: '36' }, b: { kg: '5', reps: '10' } } },
+             w15d3: { lifts: { a: { kg: '25', reps: '40' } } }, w12d6: { done: {} } };
+moveLift(ML, 'a', 'x-a', 15);
+assert.deepEqual(ML.w10d3.lifts, { 'x-a': { kg: '120', reps: '36' }, b: { kg: '5', reps: '10' } });
+assert.deepEqual(ML.w15d3.lifts, { a: { kg: '25', reps: '40' } });
+assert.equal(liftHistory(ML, 'a', 16, 3).length, 1);
 
 console.log('OK: entrenador (pesas, natación, trote), lunes, fecha del día, avance de semanas, fase de natación, tope de reps, migración, fuerza estimada y peso.');
